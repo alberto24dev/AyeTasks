@@ -1,0 +1,26 @@
+# Docker Compose for Production with MongoDB Atlas
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ayetasks-backend-prod
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env  # Load from .env file
+    restart: always
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
