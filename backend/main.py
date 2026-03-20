@@ -8,14 +8,28 @@ polymorphic due dates, and horizontal authorization.
 """
 
 from contextlib import asynccontextmanager
+from datetime import datetime
 from typing import Any, Dict
 
+import orjson
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import ORJSONResponse
 
 from app.api.v1.router import router as v1_router
 from app.core.config import settings
 from app.db.mongodb import close_db, connect_db
+
+
+class CustomORJSONResponse(ORJSONResponse):
+    """Custom ORJSON response with UTC timezone serialization."""
+    
+    def render(self, content: Any) -> bytes:
+        """Render content with proper ISO8601 datetime format including 'Z' suffix."""
+        return orjson.dumps(
+            content,
+            option=orjson.OPT_UTC_Z | orjson.OPT_SERIALIZE_NUMPY,
+        )
 
 
 @asynccontextmanager
@@ -47,6 +61,7 @@ app = FastAPI(
     redoc_url="/redoc",
     openapi_url="/openapi.json",
     lifespan=lifespan,
+    default_response_class=CustomORJSONResponse,
 )
 
 # Configure CORS

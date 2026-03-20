@@ -5,7 +5,8 @@ Pydantic schemas for task CRUD operations.
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, field_serializer
+from pydantic.alias_generators import to_camel
 
 from app.models.task import TaskStatus
 from app.schemas.date_types import DueDate, NoDate
@@ -87,8 +88,23 @@ class TaskResponse(BaseModel):
     updated_at: datetime
     depth: int = Field(0, description="Nesting depth level (0 = root)")
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+        alias_generator=to_camel,
+        populate_by_name=True,
+        by_alias=True,
+    )
+
+    @field_serializer('created_at', 'updated_at', 'start_date')
+    def serialize_datetime(self, dt: Optional[datetime], _info) -> Optional[str]:
+        """Serialize datetime to ISO8601 format with timezone."""
+        if dt is None:
+            return None
+        # Ensure timezone-aware datetime and format with 'Z' suffix for UTC
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat().replace('+00:00', 'Z')
 
 
 class TaskTreeNode(BaseModel):
@@ -109,8 +125,23 @@ class TaskTreeNode(BaseModel):
     depth: int = 0
     children: List["TaskTreeNode"] = Field(default_factory=list)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(
+        from_attributes=True,
+        alias_generator=to_camel,
+        populate_by_name=True,
+        by_alias=True,
+    )
+
+    @field_serializer('created_at', 'updated_at', 'start_date')
+    def serialize_datetime(self, dt: Optional[datetime], _info) -> Optional[str]:
+        """Serialize datetime to ISO8601 format with timezone."""
+        if dt is None:
+            return None
+        # Ensure timezone-aware datetime and format with 'Z' suffix for UTC
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat().replace('+00:00', 'Z')
 
 
 # Enable forward reference for recursive type

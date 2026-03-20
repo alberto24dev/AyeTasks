@@ -9,9 +9,18 @@ import SwiftUI
 
 @main
 struct AyeTasksApp: App {
+    @StateObject private var authViewModel = AuthViewModel()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if authViewModel.isAuthenticated {
+                    ContentView()
+                } else {
+                    LoginView()
+                }
+            }
+            .environmentObject(authViewModel)
         }
     }
 }

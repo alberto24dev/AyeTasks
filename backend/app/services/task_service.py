@@ -31,11 +31,31 @@ class TaskService:
     """Service class for task operations with horizontal authorization."""
 
     @staticmethod
+    def _get_user_id(user_ref: Any) -> str:
+        """
+        Safely extract user ID from Link or resolved User object.
+        
+        Handles both resolved User instances and unresolved Link objects.
+        """
+        if user_ref is None:
+            return ""
+        
+        # If it's a resolved User object with an 'id' attribute
+        if hasattr(user_ref, 'id') and not hasattr(user_ref, 'ref'):
+            return str(user_ref.id)
+        
+        # If it's an unresolved Link object with a 'ref' attribute
+        if hasattr(user_ref, 'ref') and hasattr(user_ref.ref, 'id'):
+            return str(user_ref.ref.id)
+        
+        return ""
+
+    @staticmethod
     def _task_to_response(task: Task, depth: int = 0) -> TaskResponse:
         """Convert a Task document to TaskResponse schema."""
         return TaskResponse(
             id=str(task.id),
-            user_id=str(task.user_id.ref.id) if task.user_id else "",
+            user_id=TaskService._get_user_id(task.user_id),
             parent_id=str(task.parent_id) if task.parent_id else None,
             title=task.title,
             description=task.description,
@@ -54,7 +74,7 @@ class TaskService:
         """Convert a Task document to TaskTreeNode schema."""
         return TaskTreeNode(
             id=str(task.id),
-            user_id=str(task.user_id.ref.id) if task.user_id else "",
+            user_id=TaskService._get_user_id(task.user_id),
             parent_id=str(task.parent_id) if task.parent_id else None,
             title=task.title,
             description=task.description,

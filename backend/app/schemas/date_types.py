@@ -12,7 +12,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated, Any, Dict, Literal, Optional, Union
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_serializer
 
 
 class DateScope(str, Enum):
@@ -50,6 +50,14 @@ class ExactDate(BaseModel):
     type: Literal["exact"] = "exact"
     date: datetime = Field(..., description="Exact due date and time (UTC)")
 
+    @field_serializer('date')
+    def serialize_datetime(self, dt: datetime, _info) -> str:
+        """Serialize datetime to ISO8601 format with timezone."""
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat().replace('+00:00', 'Z')
+
 
 class ScopedDate(BaseModel):
     """
@@ -68,6 +76,16 @@ class ScopedDate(BaseModel):
         None,
         description="Reference date for the scope. Defaults to task creation time.",
     )
+
+    @field_serializer('reference_date')
+    def serialize_datetime(self, dt: Optional[datetime], _info) -> Optional[str]:
+        """Serialize datetime to ISO8601 format with timezone."""
+        if dt is None:
+            return None
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat().replace('+00:00', 'Z')
 
 
 class RecurringDate(BaseModel):
@@ -92,6 +110,16 @@ class RecurringDate(BaseModel):
             "Example: {'compare_to': 'previous', 'periods_back': 1}"
         ),
     )
+
+    @field_serializer('start_date', 'end_date')
+    def serialize_datetime(self, dt: Optional[datetime], _info) -> Optional[str]:
+        """Serialize datetime to ISO8601 format with timezone."""
+        if dt is None:
+            return None
+        if dt.tzinfo is None:
+            from datetime import timezone
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.isoformat().replace('+00:00', 'Z')
 
 
 # Discriminated union for all date types

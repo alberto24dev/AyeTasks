@@ -25,6 +25,7 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 @router.post(
     "",
     response_model=TaskResponse,
+    response_model_by_alias=True,
     status_code=status.HTTP_201_CREATED,
     summary="Create a new task",
     description="Create a new task. Optionally specify parent_id for nesting (max 25 levels).",
@@ -40,12 +41,16 @@ async def create_task(
     - Validates depth limit (max 25 levels)
     - Supports polymorphic due dates (none, exact, scoped, recurring)
     """
-    return await task_service.create_task(current_user, data)
+    print(f"🔵 [CREATE TASK] User: {current_user.email}, Data: {data.model_dump()}")
+    result = await task_service.create_task(current_user, data)
+    print(f"✅ [CREATE TASK RESPONSE] {result.model_dump(by_alias=True)}")
+    return result
 
 
 @router.get(
     "",
     response_model=TaskListResponse,
+    response_model_by_alias=True,
     summary="List all tasks (flat)",
     description="Get a flat list of all tasks for the authenticated user.",
 )
@@ -68,16 +73,20 @@ async def list_tasks(
     - Optional status filter
     - Optional tags filter
     """
-    return await task_service.list_tasks(
+    print(f"🔵 [LIST TASKS] User: {current_user.email}, Status: {status_filter}, Tags: {tags}")
+    result = await task_service.list_tasks(
         current_user,
         status_filter=status_filter,
         tags_filter=tags,
     )
+    print(f"✅ [LIST TASKS RESPONSE] Count: {result.total_count}")
+    return result
 
 
 @router.get(
     "/tree",
     response_model=TaskTreeResponse,
+    response_model_by_alias=True,
     summary="Get task hierarchy tree",
     description="Get the full task hierarchy as a nested tree structure.",
 )
@@ -91,12 +100,16 @@ async def get_task_tree(
     - Returns root-level tasks with nested children
     - Includes depth level for each task
     """
-    return await task_service.get_task_tree(current_user)
+    print(f"🔵 [GET TREE] User: {current_user.email}")
+    result = await task_service.get_task_tree(current_user)
+    print(f"✅ [GET TREE RESPONSE] Count: {result.total_count}, Root tasks: {len(result.tasks)}")
+    return result
 
 
 @router.get(
     "/{task_id}",
     response_model=TaskResponse,
+    response_model_by_alias=True,
     summary="Get task by ID",
     description="Get a specific task by its ID.",
 )
@@ -116,6 +129,7 @@ async def get_task(
 @router.put(
     "/{task_id}",
     response_model=TaskResponse,
+    response_model_by_alias=True,
     summary="Update task",
     description="Update an existing task. Can change parent to move in hierarchy.",
 )

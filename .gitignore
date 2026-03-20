@@ -104,11 +104,9 @@ ios/*.dSYM.zip
 ios/*.dSYM
 
 ## User settings
-ios/*.xcodeproj/xcuserdata/
-ios/*.xcodeproj/project.xcworkspace/xcuserdata/
-ios/*.xcworkspace/xcuserdata/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
 ios/.swiftpm/xcode/package.xcworkspace/xcuserdata/
-ios/*.xcuserstate
 
 ## Compatibility with older Xcode versions
 ios/*.moved-aside
@@ -127,7 +125,7 @@ ios/Carthage/Checkouts/
 
 ## Swift Package Manager
 ios/.swiftpm/
-ios/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+ios/**/project.xcworkspace/xcshareddata/swiftpm/
 ios/Package.resolved
 
 ## Accio (dependency manager)
